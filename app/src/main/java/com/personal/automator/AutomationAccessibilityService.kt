@@ -61,16 +61,16 @@ class AutomationAccessibilityService : AccessibilityService() {
         return dispatch(GestureDescription.StrokeDescription(path, 0L, limit(durationMs)))
     }
 
-    /** Holds at the start point, then moves without lifting the finger. */
+    /** Touches the start point, slides to the end point, then holds there. */
     fun drag(x1: Float, y1: Float, x2: Float, y2: Float, holdMs: Long, moveMs: Long): Boolean {
-        val holdPath = Path().apply { moveTo(safe(x1), safe(y1)) }
-        val hold = GestureDescription.StrokeDescription(holdPath, 0L, limit(holdMs), true)
-        if (!dispatch(hold)) return false
         val movePath = Path().apply {
             moveTo(safe(x1), safe(y1))
             lineTo(safe(x2), safe(y2))
         }
-        return dispatch(hold.continueStroke(movePath, 0L, limit(moveMs), false))
+        val move = GestureDescription.StrokeDescription(movePath, 0L, limit(moveMs), true)
+        if (!dispatch(move)) return false
+        val holdPath = Path().apply { moveTo(safe(x2), safe(y2)) }
+        return dispatch(move.continueStroke(holdPath, 0L, limit(holdMs), false))
     }
 
     private fun press(x: Float, y: Float, durationMs: Long): Boolean {
